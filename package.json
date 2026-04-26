@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-mcp-server-allainetaeza",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Week 4 MCP server exposing Person CRUD tools via the Model Context Protocol",
   "type": "module",
@@ -24,3 +24,4 @@
     "typescript": "^5"
   }
 }
+
