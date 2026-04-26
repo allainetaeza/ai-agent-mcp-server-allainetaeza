@@ -1,0 +1,26 @@
+{
+  "name": "ai-agent-mcp-server-allainetaeza",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Week 4 MCP server exposing Person CRUD tools via the Model Context Protocol",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "@prisma/client": "^6.1.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "prisma": "^6.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
+  }
+}

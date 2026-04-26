@@ -1,0 +1,15 @@
+{
+  "$schema": "https://aka.ms/vscode-mcp-schema",
+  "servers": {
+    "person-app-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "src/index.ts"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DATABASE_URL": "${env:DATABASE_URL}",
+        "DIRECT_URL": "${env:DIRECT_URL}"
+      }
+    }
+  }
+}
