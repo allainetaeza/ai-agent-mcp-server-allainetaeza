@@ -46,16 +46,30 @@ server.tool(
       .string()
       .optional()
       .describe("Optional substring to filter by first name, last name, or email"),
+    role: z
+      .string()
+      .optional()
+      .describe("Optional exact role/job title to filter by (case-insensitive)"),
   },
-  async ({ search }) => {
-    const where: Prisma.PersonWhereInput = search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: "insensitive" } },
-            { lastName: { contains: search, mode: "insensitive" } },
-            { email: { contains: search, mode: "insensitive" } },
-          ],
-        }
+  async ({ search, role }) => {
+    const conditions: Prisma.PersonWhereInput[] = [];
+
+    if (search) {
+      conditions.push({
+        OR: [
+          { firstName: { contains: search, mode: "insensitive" } },
+          { lastName: { contains: search, mode: "insensitive" } },
+          { email: { contains: search, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    if (role) {
+      conditions.push({ role: { contains: role, mode: "insensitive" } });
+    }
+
+    const where: Prisma.PersonWhereInput = conditions.length
+      ? { AND: conditions }
       : {};
 
     const people = await prisma.person.findMany({
@@ -269,6 +283,38 @@ server.tool(
 );
 
 // ---------------------------------------------------------------------------
+// Tool: count_people
+// ---------------------------------------------------------------------------
+
+server.tool(
+  "count_people",
+  "Return the total number of people in the database, or the count matching an optional search string.",
+  {
+    search: z
+      .string()
+      .optional()
+      .describe("Optional substring to filter by first name, last name, or email"),
+  },
+  async ({ search }) => {
+    const where: Prisma.PersonWhereInput = search
+      ? {
+          OR: [
+            { firstName: { contains: search, mode: "insensitive" } },
+            { lastName: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : {};
+
+    const count = await prisma.person.count({ where });
+    const label = search ? `people matching "${search}"` : "people total";
+    return {
+      content: [{ type: "text", text: `${count} ${label}` }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
 // Start (stdio transport)
 // ---------------------------------------------------------------------------
 
@@ -277,6 +323,17 @@ async function main() {
   await server.connect(transport);
   // All communication is via stdio; stderr is safe for diagnostics
   process.stderr.write("Person App MCP server running on stdio\n");
+
+  // Graceful shutdown — disconnect before the process exits so the MCP host
+  // (VS Code / Claude Desktop) receives a clean close rather than a broken pipe.
+  const shutdown = async (signal: string) => {
+    process.stderr.write(`Received ${signal}. Shutting down…\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
 main().catch((err) => {
