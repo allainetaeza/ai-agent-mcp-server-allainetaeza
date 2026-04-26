@@ -12,11 +12,16 @@ transport, connectable to VS Code Copilot Chat (Agent Mode) and Claude Desktop.
 
 | Tool | Description |
 | --- | --- |
-| `list_people` | List all people, with an optional `search` filter |
+| `list_people` | List all people, with optional `search` and `role` filters |
+| `count_people` | Count people in the database, with optional `search` filter |
 | `get_person` | Fetch a single person by `id` |
 | `create_person` | Insert a new Person (validates email uniqueness) |
 | `update_person` | Patch one or more fields on an existing Person |
 | `delete_person` | Permanently delete a Person by `id` |
+
+The server handles `SIGTERM` and `SIGINT` gracefully — Prisma is disconnected
+cleanly before the process exits, so MCP hosts (VS Code, Claude Desktop)
+receive a clean close instead of a broken pipe.
 
 ## Prerequisites
 
